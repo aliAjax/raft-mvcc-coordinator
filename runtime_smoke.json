@@ -1,0 +1,10 @@
+{
+  "project_intro": "基于 Go 实现的 Raft MVCC 协调器后端服务项目，一款分布式协调服务，完成 KV 数据面、租约管理、成员发现、快照恢复与监控。",
+  "mode": "service",
+  "start": "go run ./cmd/server -config configs/local.yaml",
+  "workdir": ".",
+  "env": {},
+  "ready_url": "http://127.0.0.1:18331/healthz",
+  "ready_status": [200],
+  "startup_timeout": 20
+}
