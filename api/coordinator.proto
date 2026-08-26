@@ -1,0 +1,27 @@
+syntax = "proto3";
+package coordinator.v1;
+option go_package = "github.com/enterprise-labs/raft-mvcc-coordinator/api/coordinatorv1";
+service Coordinator {
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Transaction(TransactionRequest) returns (TransactionResponse);
+  rpc Watch(WatchRequest) returns (stream WatchEvent);
+  rpc LeaseKeepAlive(stream LeaseKeepAliveRequest) returns (stream LeaseKeepAliveResponse);
+  rpc GrantLease(GrantLeaseRequest) returns (LeaseKeepAliveResponse);
+  rpc Status(StatusRequest) returns (StatusResponse);
+}
+message GetRequest { string key = 1; uint64 revision = 2; }
+message GetResponse { bytes value = 1; uint64 revision = 2; }
+message PutRequest { string key = 1; bytes value = 2; string idempotency_key = 3; int64 lease_id = 4; }
+message PutResponse { uint64 revision = 1; uint64 raft_index = 2; }
+message Compare { string key = 1; string target = 2; string operator = 3; bytes value = 4; uint64 revision = 5; }
+message Operation { string type = 1; string key = 2; bytes value = 3; int64 lease_id = 4; }
+message TransactionRequest { repeated Compare compares = 1; repeated Operation success = 2; repeated Operation failure = 3; string idempotency_key = 4; }
+message TransactionResponse { bool succeeded = 1; uint64 revision = 2; }
+message WatchRequest { string prefix = 1; uint64 cursor = 2; }
+message WatchEvent { string type = 1; string key = 2; bytes value = 3; uint64 revision = 4; }
+message LeaseKeepAliveRequest { int64 id = 1; }
+message GrantLeaseRequest { int64 ttl = 1; }
+message LeaseKeepAliveResponse { int64 id = 1; int64 ttl = 2; uint64 fencing_token = 3; }
+message StatusRequest {}
+message StatusResponse { string node_id = 1; string state = 2; uint64 term = 3; string leader_id = 4; uint64 commit_index = 5; }

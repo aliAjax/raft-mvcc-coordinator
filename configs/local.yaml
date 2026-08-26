@@ -1,0 +1,15 @@
+node_id: node1
+listen: :18331
+grpc_listen: :19331
+advertise_url: http://127.0.0.1:18331
+data_dir: ./data/node1
+peers:
+token: development-token
+election_timeout: 1200ms
+heartbeat_interval: 200ms
+request_timeout: 5s
+max_body_bytes: 1048576
+rate_per_second: 100
+snapshot_threshold: 1000
+wal_segment_bytes: 16777216
+fsync: true
