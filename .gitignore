@@ -1,0 +1,6 @@
+/bin/
+/data/
+/run/
+/validation-backups/
+*.log
+.DS_Store
