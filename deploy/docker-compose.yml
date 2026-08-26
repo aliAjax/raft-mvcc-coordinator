@@ -1,0 +1,21 @@
+services:
+  node1:
+    build: ..
+    command: ["/coordinator", "-config", "/app/configs/node1-cluster.yaml"]
+    ports: ["18331:18331"]
+    volumes: ["node1:/app/data/node1"]
+  node2:
+    build: ..
+    command: ["/coordinator", "-config", "/app/configs/node2.yaml"]
+    ports: ["18332:18332"]
+    volumes: ["node2:/app/data/node2"]
+  node3:
+    build: ..
+    command: ["/coordinator", "-config", "/app/configs/node3.yaml"]
+    ports: ["18334:18334"]
+    volumes: ["node3:/app/data/node3"]
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_PASSWORD: coordinator, POSTGRES_USER: coordinator, POSTGRES_DB: coordinator}
+    volumes: ["../migrations:/docker-entrypoint-initdb.d:ro"]
+volumes: {node1: {}, node2: {}, node3: {}}
