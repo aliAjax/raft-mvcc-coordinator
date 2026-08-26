@@ -1,0 +1,11 @@
+node_id: node2
+listen: :18332
+grpc_listen: :19332
+advertise_url: http://127.0.0.1:18332
+data_dir: ./data/node2
+peers: node1=http://127.0.0.1:18331,node3=http://127.0.0.1:18334
+token: development-token
+election_timeout: 1400ms
+heartbeat_interval: 200ms
+wal_segment_bytes: 16777216
+fsync: true
