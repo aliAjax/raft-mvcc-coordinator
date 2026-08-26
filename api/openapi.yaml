@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: Raft MVCC Coordinator API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:18331
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get: {security: [], responses: {'200': {description: healthy}}}
+  /readyz:
+    get: {security: [], responses: {'200': {description: ready}, '503': {description: no leader}}}
+  /metrics:
+    get: {security: [], responses: {'200': {description: Prometheus metrics}}}
+  /v1/kv/put:
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/PutRequest'}}}}
+      responses: {'200': {description: committed}, '409': {description: no quorum or not leader}}
+  /v1/kv/get:
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {type: object}}}}
+      responses: {'200': {description: value}, '404': {description: absent}}
+  /v1/kv/range:
+    post: {responses: {'200': {description: range at revision}}}
+  /v1/kv/txn:
+    post: {responses: {'200': {description: atomic comparison transaction}}}
+  /v1/watch:
+    get: {parameters: [{name: prefix, in: query, schema: {type: string}}, {name: cursor, in: query, schema: {type: integer}}], responses: {'200': {description: NDJSON event stream}}}
+  /v1/lease/grant:
+    post: {responses: {'200': {description: lease with fencing token}}}
+  /v1/lease/keepalive:
+    post: {responses: {'200': {description: refreshed lease}}}
+  /v1/lease/revoke:
+    post: {responses: {'200': {description: revoked and attached keys deleted}}}
+  /v1/snapshots:
+    get: {responses: {'200': {description: verified snapshot metadata}}}
+    post: {responses: {'201': {description: snapshot created}}}
+    put: {responses: {'200': {description: snapshot installed}, '422': {description: corrupt snapshot}}}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  schemas:
+    PutRequest:
+      type: object
+      required: [key, value, idempotency_key]
+      properties:
+        key: {type: string}
+        value: {type: string}
+        idempotency_key: {type: string}
+        lease_id: {type: integer}
